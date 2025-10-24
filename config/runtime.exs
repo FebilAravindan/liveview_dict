@@ -53,6 +53,9 @@ if config_env() == :prod do
 
   config :nila, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
+  # Google Analytics configuration
+  config :nila, :google_analytics_id, System.get_env("GOOGLE_ANALYTICS_ID")
+
   config :nila, OlamWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
     http: [
