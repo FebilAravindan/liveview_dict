@@ -19,7 +19,7 @@ defmodule Olam.MixProject do
   def application do
     [
       mod: {Olam.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools, :sentry]
     ]
   end
 
@@ -60,7 +60,9 @@ defmodule Olam.MixProject do
       {:dns_cluster, "~> 0.1.1"},
       {:bandit, "~> 1.5"},
       {:nimble_csv, "~> 1.1"},
-      {:seqfuzz, "~> 0.2.0"}
+      {:seqfuzz, "~> 0.2.0"},
+      {:sentry, "~> 10.0"},
+      {:hackney, "~> 1.18"}
     ]
   end
 
