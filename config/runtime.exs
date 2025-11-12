@@ -56,6 +56,17 @@ if config_env() == :prod do
   # Google Analytics configuration
   config :nila, :google_analytics_id, System.get_env("GOOGLE_ANALYTICS_ID")
 
+  # Sentry configuration
+  config :sentry,
+    dsn: System.get_env("SENTRY_DSN"),
+    environment_name: :prod,
+    enable_source_code_context: true,
+    root_source_code_paths: [File.cwd!()],
+    tags: %{
+      env: "production"
+    },
+    included_environments: [:prod]
+
   config :nila, OlamWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
     http: [

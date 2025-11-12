@@ -54,6 +54,8 @@ defmodule OlamWeb do
       use Phoenix.LiveView,
         layout: {OlamWeb.Layouts, :app}
 
+      on_mount OlamWeb.SentryLiveViewHook
+
       unquote(html_helpers())
     end
   end
