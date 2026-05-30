@@ -14,14 +14,31 @@ defmodule OlamWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :admin_auth do
+    plug :basic_auth
+  end
+
+  defp basic_auth(conn, _opts) do
+    auth = Application.fetch_env!(:nila, :admin_auth)
+    Plug.BasicAuth.basic_auth(conn, username: auth[:username], password: auth[:password])
+  end
+
   scope "/", OlamWeb do
     pipe_through :browser
 
     live "/", HomeLive
 
+    post "/suggestions", SuggestionController, :create
+
     # SEO routes
     get "/sitemap.xml", SeoController, :sitemap
     get "/robots.txt", SeoController, :robots
+  end
+
+  scope "/admin", OlamWeb do
+    pipe_through [:browser, :admin_auth]
+
+    get "/suggestions", AdminSuggestionController, :index
   end
 
   # Other scopes may use custom stacks.

@@ -11,6 +11,12 @@ config :nila,
   ecto_repos: [Olam.Repo],
   generators: [timestamp_type: :utc_datetime]
 
+# Suggestion box: where suggestions are appended (one JSON object per line)
+config :nila, :suggestions_file, Path.expand("../priv/data/suggestions.jsonl", __DIR__)
+
+# Suggestion box admin page credentials (override in prod via runtime.exs)
+config :nila, :admin_auth, username: "admin", password: "changeme"
+
 # Configures the endpoint
 config :nila, OlamWeb.Endpoint,
   url: [host: "localhost"],

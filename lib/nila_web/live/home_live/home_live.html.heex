@@ -1,3 +1,4 @@
+<.flash_group flash={@flash} />
 <div class="fixed inset-0 opacity-100 backdrop-blur-sm bg-zinc-400/25"></div>
 
 <div class="fixed inset-0 overflow-y-auto px-4 py-4 sm:px-6 md:py-32 lg:px-8 lg:py-[5vh]">
@@ -161,4 +162,78 @@
       · Malayalam Dictionary
     </p>
   </div>
+</div>
+
+<!-- Suggestion box: collapsed tab on the right edge -->
+<button
+  id="suggestion-tab"
+  type="button"
+  aria-label="Send us a suggestion"
+  phx-click={
+    JS.hide(to: "#suggestion-tab")
+    |> JS.show(
+      to: "#suggestion-panel",
+      display: "block",
+      transition:
+        {"transition ease-out duration-200", "translate-x-full opacity-0",
+         "translate-x-0 opacity-100"}
+    )
+    |> JS.focus(to: "#suggestion_body")
+  }
+  class="fixed right-0 top-1/3 z-40 rounded-l-lg bg-green-700 py-3 pl-1 pr-2 text-sm font-medium tracking-wide text-white shadow-lg hover:bg-green-800 [writing-mode:vertical-rl]"
+>
+  💡 Suggestion
+</button>
+
+<!-- Suggestion box: slide-out panel -->
+<div
+  id="suggestion-panel"
+  class="hidden fixed right-0 top-1/4 z-40 w-80 max-w-[90vw] rounded-l-xl border border-gray-200 bg-white p-4 shadow-2xl"
+>
+  <div class="mb-2 flex items-center justify-between">
+    <h3 class="text-sm font-semibold text-gray-800">Send us a suggestion</h3>
+    <button
+      type="button"
+      aria-label="Close"
+      phx-click={
+        JS.hide(
+          to: "#suggestion-panel",
+          transition:
+            {"transition ease-in duration-150", "translate-x-0 opacity-100",
+             "translate-x-full opacity-0"}
+        )
+        |> JS.show(to: "#suggestion-tab")
+      }
+      class="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+    >
+      ✕
+    </button>
+  </div>
+  <form action={~p"/suggestions"} method="post" class="flex flex-col gap-2">
+    <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
+    <%!-- Honeypot: hidden from users; bots tend to fill it --%>
+    <input
+      type="text"
+      name="website"
+      value=""
+      tabindex="-1"
+      autocomplete="off"
+      aria-hidden="true"
+      class="hidden"
+    />
+    <textarea
+      id="suggestion_body"
+      name="suggestion[body]"
+      rows="4"
+      maxlength="2000"
+      placeholder="Have an idea or found a problem? Tell us…"
+      class="w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-green-600 focus:ring-green-600"
+    ></textarea>
+    <button
+      type="submit"
+      class="self-end rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800"
+    >
+      Send
+    </button>
+  </form>
 </div>

@@ -56,6 +56,18 @@ if config_env() == :prod do
   # Google Analytics configuration
   config :nila, :google_analytics_id, System.get_env("GOOGLE_ANALYTICS_ID")
 
+  # Suggestion box: persistent storage path + admin credentials
+  config :nila, :suggestions_file,
+    System.get_env("SUGGESTIONS_FILE") || "/var/lib/nila/suggestions.jsonl"
+
+  config :nila, :admin_auth,
+    username:
+      System.get_env("ADMIN_USER") ||
+        raise("environment variable ADMIN_USER is missing. Set it to protect /admin/suggestions."),
+    password:
+      System.get_env("ADMIN_PASSWORD") ||
+        raise("environment variable ADMIN_PASSWORD is missing. Set it to protect /admin/suggestions.")
+
   # Sentry configuration
   config :sentry,
     dsn: System.get_env("SENTRY_DSN"),

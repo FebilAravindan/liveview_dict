@@ -40,3 +40,6 @@ config :phoenix_live_view,
 config :sentry,
   included_environments: [],
   enable_source_code_context: false
+
+# Suggestion box: default test storage path (individual tests override per-test)
+config :nila, :suggestions_file, Path.expand("../tmp/test_suggestions.jsonl", __DIR__)
