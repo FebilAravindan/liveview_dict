@@ -1,75 +1,100 @@
 defmodule Olam.FastDictCache do
+  @moduledoc """
+  In-memory dictionary index, loaded once at boot and read concurrently.
+
+  Entries live in a single `:ordered_set` keyed by `{downcased_headword, row_index}`,
+  one object per row of `priv/csv/enml`. The row index keeps keys unique for
+  headwords that appear more than once, and preserves file order within a headword.
+
+  Ordering is what makes prefix search cheap: every key sharing a prefix is
+  contiguous, so a search walks forward from the prefix and stops at the first key
+  that no longer matches, touching only the rows it returns rather than the whole
+  table.
+  """
+
   use GenServer
 
   @table_name :nila_dict_cache
+  @default_limit 5
 
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
   end
 
-  # FASTEST: Direct ETS lookup - O(1)
+  @doc """
+  Looks up the first entry whose headword matches exactly, ignoring case.
+  """
   def get_exact(english_word) do
-    case :ets.lookup(@table_name, {:exact, String.downcase(english_word)}) do
-      [{_, entry}] -> {:ok, entry}
-      [] -> {:not_found}
+    word = String.downcase(english_word)
+
+    case :ets.next(@table_name, {word, -1}) do
+      {^word, _index} = key ->
+        [{_, entry}] = :ets.lookup(@table_name, key)
+        {:ok, entry}
+
+      _ ->
+        {:not_found}
     end
   end
 
-  # FAST: Prefix search using ETS select
-  def search_prefix(prefix, limit \\ 20) do
-    prefix_lower = String.downcase(prefix)
+  @doc """
+  Returns up to `limit` headwords whose downcased form starts with `prefix`,
+  each paired with all of its entries, ranked by fuzzy closeness to the query.
 
-    :ets.select(@table_name, [
-      {{{:prefix, :"$1"}, :"$2"},
-       [
-         {:andalso, {:>=, {:byte_size, :"$1"}, byte_size(prefix_lower)},
-          {:==, {:binary_part, :"$1", 0, byte_size(prefix_lower)}, prefix_lower}}
-       ], [:"$2"]}
-    ])
-    |> Enum.group_by(fn x -> x.english_entry end)
-    |> Seqfuzz.filter(prefix, fn {english_entry, _entries} -> english_entry end)
-    |> Enum.take(5)
+  Returns `{:error, :cache_not_ready}` if the table does not exist yet.
+  """
+  def search_prefix(prefix, limit \\ @default_limit) do
+    if :ets.whereis(@table_name) == :undefined do
+      {:error, :cache_not_ready}
+    else
+      prefix
+      |> String.downcase()
+      |> walk_prefix()
+      |> Enum.group_by(& &1.english_entry)
+      |> Seqfuzz.filter(prefix, fn {english_entry, _entries} -> english_entry end)
+      |> Enum.take(limit)
+    end
   end
 
-  # MODERATE: Full fuzzy search (only when needed)
-  def search_fuzzy(word, limit \\ 5) do
-    # Get all entries using select (faster than tab2list)
-    all_entries =
-      :ets.select(@table_name, [
-        {{{:index, :_}, :"$1"}, [], [:"$1"]}
-      ])
+  # Walks forward from the first key that could match, stopping at the first key
+  # whose headword no longer starts with the prefix. Because the table is ordered,
+  # everything in between is a match and nothing after it can be.
+  defp walk_prefix(prefix) do
+    @table_name
+    |> :ets.next({prefix, -1})
+    |> collect(prefix, [])
+  end
 
-    Seqfuzz.filter(all_entries, word, fn x -> x.english_entry end)
-    |> Enum.take(limit)
+  defp collect(:"$end_of_table", _prefix, acc), do: Enum.reverse(acc)
+
+  defp collect({word, _index} = key, prefix, acc) do
+    if String.starts_with?(word, prefix) do
+      [{_, entry}] = :ets.lookup(@table_name, key)
+      collect(:ets.next(@table_name, key), prefix, [entry | acc])
+    else
+      Enum.reverse(acc)
+    end
   end
 
   @impl true
   def init(_) do
-    create_optimized_table()
-    {:ok, %{}}
-  end
-
-  defp create_optimized_table do
-    # Forum-recommended configuration for read performance
     :ets.new(@table_name, [
       :named_table,
-      # Multiple indexing strategies
-      :bag,
-      # As recommended in forum
+      :ordered_set,
       :protected,
-      # Critical for performance
       read_concurrency: true,
       write_concurrency: false
     ])
 
-    load_with_multiple_indexes()
+    load_index()
+
+    {:ok, %{}}
   end
 
-  defp load_with_multiple_indexes do
-    NimbleCSV.define(CSV, separator: "\t", escape: "\"")
-
-    File.stream!("priv/csv/enml")
-    |> CSV.parse_stream()
+  defp load_index do
+    csv_path()
+    |> File.stream!()
+    |> Olam.DictCSV.parse_stream()
     |> Stream.with_index()
     |> Enum.each(fn {[english, pos, malayalam], index} ->
       entry = %{
@@ -78,17 +103,9 @@ defmodule Olam.FastDictCache do
         malayalam_definition: malayalam
       }
 
-      # Multiple indexing strategies for different access patterns
-      english_lower = String.downcase(english)
-
-      # 1. Exact lookup (fastest)
-      :ets.insert(@table_name, {{:exact, english_lower}, entry})
-
-      # 2. Index for fuzzy search
-      :ets.insert(@table_name, {{:index, index}, entry})
-
-      # 3. Prefix indexing for fast prefix search
-      :ets.insert(@table_name, {{:prefix, english_lower}, entry})
+      :ets.insert(@table_name, {{String.downcase(english), index}, entry})
     end)
   end
+
+  defp csv_path, do: Application.app_dir(:nila, "priv/csv/enml")
 end

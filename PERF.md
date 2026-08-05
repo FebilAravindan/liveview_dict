@@ -50,6 +50,32 @@ Cache load, measured separately during investigation:
 | Idea | Baseline → Result | Verdict | Why |
 |---|---|---|---|
 | Remove `IO.inspect` from the cache (Phase 2) | app boot 1.79s → 1.03s | **kept** | 192,309 lines printed at boot, one per row, plus one line per search. Boot saving is 0.76s here and larger in production, where output goes to journald rather than a pipe. Search latency unmoved, as expected. |
+| `bag` with 3 keys per row → single `ordered_set` with a bounded prefix walk (Phase 3) | typical query 78ms → 0.2ms; worst case 94ms → 16ms; memory 160.6MB → 55.2MB; app boot 1.03s → 0.81s | **kept** | Well outside the ±8ms baseline variance. All 12 characterization tests passed unedited, so the contract held. |
+
+### Phase 3 detail
+
+```
+query      before      after
+a          94.34 ms   16.23 ms
+ab         79.04 ms    0.85 ms
+abs        78.15 ms    0.24 ms
+abso       78.11 ms    0.09 ms
+absolut    71.41 ms    0.07 ms
+absolute   84.21 ms    0.06 ms
+z          84.14 ms    0.23 ms
+the        79.24 ms    1.63 ms
+run        85.39 ms    0.21 ms
+tiger      76.84 ms    0.04 ms
+
+objects    576,927    192,309
+memory     160.6 MB    55.2 MB
+type       bag        ordered_set
+app boot   1.03 s      0.81 s
+```
+
+Single-letter queries stay the slowest because they match tens of thousands of
+rows, and every match is collected before ranking. 16ms is inside budget, so the
+500-candidate cap stays declined.
 
 ---
 
