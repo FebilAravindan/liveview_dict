@@ -49,7 +49,7 @@ Cache load, measured separately during investigation:
 
 | Idea | Baseline → Result | Verdict | Why |
 |---|---|---|---|
-| _(Phase 2 and 3 entries land here)_ | | | |
+| Remove `IO.inspect` from the cache (Phase 2) | app boot 1.79s → 1.03s | **kept** | 192,309 lines printed at boot, one per row, plus one line per search. Boot saving is 0.76s here and larger in production, where output goes to journald rather than a pipe. Search latency unmoved, as expected. |
 
 ---
 

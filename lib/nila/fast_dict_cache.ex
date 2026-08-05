@@ -17,7 +17,7 @@ defmodule Olam.FastDictCache do
 
   # FAST: Prefix search using ETS select
   def search_prefix(prefix, limit \\ 20) do
-    prefix_lower = String.downcase(prefix) |> IO.inspect(label: "prefix_lower")
+    prefix_lower = String.downcase(prefix)
 
     :ets.select(@table_name, [
       {{{:prefix, :"$1"}, :"$2"},
@@ -83,7 +83,6 @@ defmodule Olam.FastDictCache do
 
       # 1. Exact lookup (fastest)
       :ets.insert(@table_name, {{:exact, english_lower}, entry})
-      |> IO.inspect(label: "insert exact")
 
       # 2. Index for fuzzy search
       :ets.insert(@table_name, {{:index, index}, entry})
