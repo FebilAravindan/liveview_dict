@@ -19,28 +19,28 @@ previous checkpoint is green.
 
 ## Phase 1: Lock the contract
 
-- [ ] Task 1.1: Characterization tests for `Olam.Dict.search/1` in
+- [x] Task 1.1: Characterization tests for `Olam.Dict.search/1` in
       `test/nila/dict_test.exs`, passing against the unmodified cache
-- [ ] Task 1.2: Commit `bench/search_bench.exs` and `PERF.md` with the baseline
-- [ ] **CHECKPOINT B** — contract executable, benchmark reproducible, suite green
+- [x] Task 1.2: Commit `bench/search_bench.exs` and `PERF.md` with the baseline
+- [x] **CHECKPOINT B** — contract executable, benchmark reproducible, suite green
 
 ## Phase 2: Free win
 
-- [ ] Task 2.1: Delete both `IO.inspect` calls in `fast_dict_cache.ex`
+- [x] Task 2.1: Delete both `IO.inspect` calls in `fast_dict_cache.ex`
       → expect cache load 1.32s to 0.29s, log it in `PERF.md`
 
 ## Phase 3: Rewrite
 
-- [ ] Task 3.1: Rebuild `FastDictCache` on an `:ordered_set` keyed
+- [x] Task 3.1: Rebuild `FastDictCache` on an `:ordered_set` keyed
       `{downcased_word, row_index}` with a bounded `:ets.next/2` prefix walk
       → expect typical queries 77ms to under 0.2ms, memory 160.6 MB to 55.2 MB
       → Phase 1 tests must pass unedited
-- [ ] **CHECKPOINT C** — suite green, target numbers hit, `PERF.md` updated
+- [x] **CHECKPOINT C** — suite green, target numbers hit, `PERF.md` updated
 
 ## Phase 4: Amplifiers and latent bugs
 
 - [x] ~~Task 4.1: Add `phx-debounce`~~ — dropped per Q3
-- [ ] Task 4.2: Replace relative `priv/csv/enml` paths with
+- [x] Task 4.2: Replace relative `priv/csv/enml` paths with
       `Application.app_dir/2` in `dict.ex` and `fast_dict_cache.ex`
 - [ ] Task 4.4: Fix `aria-expanded` on the combobox. `home_live.html.heex:47` uses
       `aria-expanded={@meanings != []}`, which HEEx renders as a boolean attribute:
@@ -48,7 +48,7 @@ previous checkpoint is green.
       valid ARIA value, so the expanded state is never announced. Fix is
       `aria-expanded={to_string(@meanings != [])}`. Found by the Phase 0 tests;
       held back because Phase 0 was meant to be behaviour-neutral.
-- [ ] Task 4.3: Fix or delete `Olam.Dict.fallback_search` (runtime
+- [x] Task 4.3: Deleted `Olam.Dict.fallback_search` (runtime
       `NimbleCSV.define`, undefined `CSV.parse_stream/1`, wrong return shape)
 - [ ] **CHECKPOINT D** — suite green, release built and smoke-tested
 
