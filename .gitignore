@@ -36,3 +36,7 @@ npm-debug.log
 /assets/node_modules/
 
 *.pem
+/.codex
+/.impeccable
+/PRODUCT.md
+/graphify-out
