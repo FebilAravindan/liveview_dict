@@ -82,14 +82,15 @@
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    
-    <!-- Preconnect to external domains for performance -->
+    <!-- Preconnect before the font request so the TLS handshake overlaps it -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Type system from nila-dict.pen: Plus Jakarta Sans (UI) + Baloo Chettan 2 (Malayalam).
+         Only the weights the design actually uses are requested. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     
     <!-- Google Analytics -->
     <%= if ga_id = Application.get_env(:nila, :google_analytics_id) do %>

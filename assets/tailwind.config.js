@@ -13,8 +13,10 @@ module.exports = {
   ],
   theme: {
     extend: {
+      // Type families from nila-dict.pen: $font-ml and $font-ui.
       fontFamily: {
-        malayalam: ["Noto Sans Malayalam"]
+        malayalam: ["'Baloo Chettan 2'", "'Noto Sans Malayalam'", "sans-serif"],
+        ui: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       // The locked palette from nila-dict.pen (SPEC.md §9.1). Adding a colour
       // outside these eight is a spec violation, not a style choice.
