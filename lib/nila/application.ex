@@ -7,6 +7,10 @@ defmodule Olam.Application do
 
   @impl true
   def start(_type, _args) do
+    :logger.add_handler(:my_sentry_handler, Sentry.LoggerHandler, %{
+      config: %{metadata: [:file, :line]}
+    })
+
     children = [
       OlamWeb.Telemetry,
       # Olam.Repo,
@@ -34,12 +38,4 @@ defmodule Olam.Application do
     OlamWeb.Endpoint.config_change(changed, removed)
     :ok
   end
-
-
-def start(_type, _args) do
-  :logger.add_handler(:my_sentry_handler, Sentry.LoggerHandler, %{
-    config: %{metadata: [:file, :line]}
-  })
-  # ...
-end
 end

@@ -27,6 +27,7 @@ defmodule OlamWeb.Router do
     pipe_through :browser
 
     live "/", HomeLive
+    live "/word/:word", WordLive
 
     post "/suggestions", SuggestionController, :create
 
