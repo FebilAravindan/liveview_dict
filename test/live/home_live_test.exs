@@ -45,6 +45,35 @@ defmodule HomeLiveTest do
       assert html =~ @headword
     end
 
+    test "each result is a real link to its word page", %{conn: conn} do
+      # A crawler follows hrefs, it does not fire phx-click. The href is what
+      # connects the search UI to the indexable word pages.
+      {:ok, view, _html} = live(conn, "/")
+
+      search(view, @word)
+
+      assert has_element?(view, "#searchbox__results_list a[href='/word/tiger']", @headword)
+    end
+
+    test "clicking a result opens its word page", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      search(view, @word)
+
+      assert {:error, {:live_redirect, %{to: "/word/tiger"}}} =
+               view
+               |> element("#searchbox__results_list a[href='/word/tiger']")
+               |> render_click()
+    end
+
+    test "a multi-word result links to its encoded word page", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      search(view, "tiger mo")
+
+      assert has_element?(view, "#searchbox__results_list a[href='/word/tiger%20mom']")
+    end
+
     test "renders the Malayalam definition for a match", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/")
 
