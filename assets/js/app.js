@@ -24,10 +24,12 @@ import topbar from "../vendor/topbar"
 
 // Import the SearchBar hook
 import { SearchBar } from "./hooks/search_bar_select"
+import { ShareWord } from "./hooks/share_word"
 
 // Define LiveView hooks
 let Hooks = {}
 Hooks.SearchBar = SearchBar
+Hooks.ShareWord = ShareWord
 
 let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 let liveSocket = new LiveSocket("/live", Socket, {

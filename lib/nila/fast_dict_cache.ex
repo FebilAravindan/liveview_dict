@@ -38,6 +38,40 @@ defmodule Olam.FastDictCache do
   end
 
   @doc """
+  Returns every entry whose headword matches exactly, ignoring case, in file order.
+
+  Returns `{:error, :cache_not_ready}` if the table does not exist yet, and `[]`
+  if the word is not in the dictionary.
+  """
+  def get_all(english_word) do
+    if :ets.whereis(@table_name) == :undefined do
+      {:error, :cache_not_ready}
+    else
+      english_word
+      |> String.downcase()
+      |> walk_exact()
+    end
+  end
+
+  @doc """
+  Returns the distinct headwords whose downcased form starts with `prefix`,
+  in file order, with the casing they carry in the data file.
+
+  Returns `{:error, :cache_not_ready}` if the table does not exist yet.
+  """
+  def prefix_headwords(prefix) do
+    if :ets.whereis(@table_name) == :undefined do
+      {:error, :cache_not_ready}
+    else
+      prefix
+      |> String.downcase()
+      |> walk_prefix()
+      |> Enum.map(& &1.english_entry)
+      |> Enum.uniq()
+    end
+  end
+
+  @doc """
   Returns up to `limit` headwords whose downcased form starts with `prefix`,
   each paired with all of its entries, ranked by fuzzy closeness to the query.
 
@@ -75,6 +109,24 @@ defmodule Olam.FastDictCache do
       Enum.reverse(acc)
     end
   end
+
+  # Walks the run of keys sharing one exact headword. Same trick as
+  # `walk_prefix/1`: the ordered table keeps a headword's rows contiguous, so the
+  # walk stops at the first key that is a different word.
+  defp walk_exact(word) do
+    @table_name
+    |> :ets.next({word, -1})
+    |> collect_exact(word, [])
+  end
+
+  defp collect_exact(:"$end_of_table", _word, acc), do: Enum.reverse(acc)
+
+  defp collect_exact({word, _index} = key, word, acc) do
+    [{_, entry}] = :ets.lookup(@table_name, key)
+    collect_exact(:ets.next(@table_name, key), word, [entry | acc])
+  end
+
+  defp collect_exact(_key, _word, acc), do: Enum.reverse(acc)
 
   @impl true
   def init(_) do

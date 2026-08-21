@@ -16,8 +16,17 @@ module.exports = {
       fontFamily: {
         malayalam: ["Noto Sans Malayalam"]
       },
+      // The locked palette from nila-dict.pen (SPEC.md §9.1). Adding a colour
+      // outside these eight is a spec violation, not a style choice.
       colors: {
-        brand: "#FD4F00",
+        brand: "#17573A",
+        page: "#F6F7F5",
+        surface: "#FFFFFF",
+        ink: "#1A241E",
+        soft: "#566056",
+        hint: "#6B746B",
+        line: "#E4E8E3",
+        chipbg: "#EEF1EC"
       }
     },
   },
