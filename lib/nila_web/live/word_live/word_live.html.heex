@@ -11,7 +11,7 @@
 
       <div id="searchbox_container" class="relative flex-1" phx-hook="SearchBar" phx-key="escape">
         <div role="combobox" aria-haspopup="listbox" aria-expanded={@meanings != []}>
-          <form action="" novalidate="" role="search" phx-change="get_suggestions">
+          <form action="" novalidate="" role="search" phx-change="get_suggestions" phx-submit="open_first">
             <div class="group relative flex h-10">
               <svg
                 viewBox="0 0 20 20"
@@ -51,10 +51,15 @@
               role="listbox"
               class="absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-y-auto divide-y divide-line rounded-lg border border-line bg-surface shadow-xl"
             >
-              <li :for={{english_entry, meanings_list} <- @meanings}>
+              <li :for={{{english_entry, meanings_list}, i} <- Enum.with_index(@meanings)}>
                 <.link
                   navigate={OlamWeb.WordLive.word_path(english_entry)}
-                  class="block p-3 hover:bg-chipbg focus:bg-chipbg focus:outline-none"
+                  role="option"
+                  aria-selected={to_string(i == 0)}
+                  class={[
+                    "block p-3 hover:bg-chipbg focus:bg-chipbg focus:outline-none",
+                    i == 0 && "[ul:not(:has(a:focus))_&]:bg-chipbg"
+                  ]}
                 >
                   <div class="text-sm font-medium text-ink"><%= english_entry %></div>
                   <div class="mt-0.5 truncate text-sm text-soft font-malayalam">

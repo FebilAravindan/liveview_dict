@@ -212,4 +212,13 @@ defmodule WordLiveTest do
       assert html =~ "സ്നേഹം"
     end
   end
+
+  describe "pressing Enter in the top bar" do
+    test "opens the first suggestion", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+
+      assert {:error, {:live_redirect, %{to: "/word/tiger"}}} =
+               view |> form("form[role=search]", search: %{query: "tiger"}) |> render_submit()
+    end
+  end
 end

@@ -99,6 +99,31 @@ defmodule HomeLiveTest do
     end
   end
 
+  describe "pressing Enter" do
+    test "opens the first suggestion", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+      search(view, @word)
+
+      assert {:error, {:live_redirect, %{to: "/word/tiger"}}} =
+               view |> form("form[role=search]", search: %{query: @word}) |> render_submit()
+    end
+
+    test "highlights the first suggestion as the default", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+      search(view, @word)
+
+      assert has_element?(view, "#searchbox__results_list li:first-child [aria-selected=true]")
+      refute has_element?(view, "#searchbox__results_list li:nth-child(2) [aria-selected=true]")
+    end
+
+    test "stays on the page when nothing matches", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/")
+
+      assert view |> form("form[role=search]", search: %{query: "zzqqxx"}) |> render_submit() =~
+               "search-input"
+    end
+  end
+
   describe "?q= deep link" do
     test "runs the search on mount and sets the canonical url", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/?q=#{@word}")

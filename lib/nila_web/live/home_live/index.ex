@@ -67,6 +67,15 @@ defmodule OlamWeb.HomeLive do
     {:noreply, socket}
   end
 
+  # Enter in the search box opens the first suggestion. Searches again so a
+  # submit that beats the last get_suggestions round trip still lands right.
+  def handle_event("open_first", %{"search" => search}, socket) do
+    case Olam.Dict.search(search) do
+      [{headword, _} | _] -> {:noreply, push_navigate(socket, to: OlamWeb.WordLive.word_path(headword))}
+      _ -> {:noreply, socket}
+    end
+  end
+
   def handle_event("clear_search", _params, socket) do
     socket = assign(socket, :meanings, [])
     {:noreply, socket}
