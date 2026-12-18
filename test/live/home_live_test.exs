@@ -105,5 +105,12 @@ defmodule HomeLiveTest do
 
       assert html =~ @headword
     end
+
+    test "cannot break out of the JSON-LD script tag", %{conn: conn} do
+      payload = "</script><script>alert(1)</script>"
+      html = conn |> get("/?q=#{URI.encode_www_form(payload)}") |> html_response(200)
+
+      refute html =~ "<script>alert(1)"
+    end
   end
 end

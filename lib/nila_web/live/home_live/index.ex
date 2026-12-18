@@ -43,7 +43,7 @@ defmodule OlamWeb.HomeLive do
     |> assign(:page_title, SeoHelpers.word_page_title(english_word, meanings_list))
     |> assign(:meta_description, SeoHelpers.word_meta_description(english_word, meanings_list))
     |> assign(:canonical_url, "https://niladict.in?q=#{URI.encode(search_query)}")
-    |> assign(:current_word, english_word)
+    |> assign(:current_word, if(meanings_list != [], do: english_word))
     |> assign(:structured_data, if(length(meanings_list) > 0, do: SeoHelpers.dictionary_entry_json_ld(english_word, meanings_list), else: nil))
   end
 

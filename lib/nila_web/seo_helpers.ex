@@ -37,7 +37,7 @@ defmodule OlamWeb.SeoHelpers do
         "url" => "https://niladict.in"
       }
     }
-    |> Jason.encode!()
+    |> Jason.encode!(escape: :html_safe)
     |> Phoenix.HTML.raw()
   end
 
@@ -97,7 +97,7 @@ defmodule OlamWeb.SeoHelpers do
       "@type" => "BreadcrumbList",
       "itemListElement" => items
     }
-    |> Jason.encode!()
+    |> Jason.encode!(escape: :html_safe)
     |> Phoenix.HTML.raw()
   end
 
@@ -143,7 +143,7 @@ defmodule OlamWeb.SeoHelpers do
         }
       ]
     }
-    |> Jason.encode!()
+    |> Jason.encode!(escape: :html_safe)
     |> Phoenix.HTML.raw()
   end
 end
